@@ -1,26 +1,22 @@
-import { useRef } from 'react';
 import toast from 'react-hot-toast';
 import styles from './SearchBar.module.css';
 
 interface SearchBarProps {
-  onSubmit: (query: string) => Promise<void>;
+  onSubmit: (query: string) => void;
 }
 
-export default function SearchBar({ onSubmit }: SearchBarProps) {
-  const formRef = useRef<HTMLFormElement>(null);
+const SearchBar: React.FC<SearchBarProps> = ({ onSubmit }) => {
+  const handleSubmit = (formData: FormData) => {
+    const rawQuery = formData.get('query');
+    const query = typeof rawQuery === 'string' ? rawQuery.trim() : '';
 
-  async function handleSearch(formData: FormData) {
-    const searchQuery = formData.get('query') as string;
-
-    if (searchQuery.trim() === '') {
+    if (!query) {
       toast.error('Please enter your search query.');
       return;
     }
 
-    await onSubmit(searchQuery);
-
-    formRef.current?.reset();
-  }
+    onSubmit(query);
+  };
 
   return (
     <header className={styles.header}>
@@ -33,8 +29,7 @@ export default function SearchBar({ onSubmit }: SearchBarProps) {
         >
           Powered by TMDB
         </a>
-        {/* 4. Передаємо функцію handleSearch в атрибут action */}
-        <form className={styles.form} ref={formRef} action={handleSearch}>
+        <form className={styles.form} action={handleSubmit}>
           <input
             className={styles.input}
             type="text"
@@ -50,4 +45,6 @@ export default function SearchBar({ onSubmit }: SearchBarProps) {
       </div>
     </header>
   );
-}
+};
+
+export default SearchBar;

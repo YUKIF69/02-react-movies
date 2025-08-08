@@ -1,53 +1,22 @@
 import axios from 'axios';
 import type { Movie } from '../types/movie';
 
-interface FetchMoviesResponse {
-  page: number;
-  results: Movie[];
-  total_pages: number;
-  total_results: number;
+const API_URL = 'https://api.themoviedb.org/3/search/movie';
+const API_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
+interface FetchMoviesParams {
+  query: string;
 }
 
-export const fetchMovies = async (query: string): Promise<Movie[]> => {
-  try {
-    const authToken = import.meta.env.VITE_TMDB_TOKEN;
+interface FetchMoviesResponse {
+  results: Movie[];
+}
 
-    if (!authToken) {
-      throw new Error(
-        'Authentication token (VITE_TMDB_TOKEN) is not defined in environment variables.'
-      );
-    }
+export async function fetchMovies({ query }: FetchMoviesParams): Promise<Movie[]> {
+  const config = {
+    params: { query },
+    headers: { Authorization: `Bearer ${API_TOKEN}` },
+  };
 
-    const response = await axios.get<FetchMoviesResponse>(`/api/movies`, {
-      params: { query },
-      headers: {
-        Authorization: `Bearer ${authToken}`,
-      },
-    });
-
-    if (!response.data || !Array.isArray(response.data.results)) {
-      return [];
-    }
-
-    return response.data.results;
-  } catch (error) {
-    console.error('Error in fetchMovies (client-side):', error);
-    if (axios.isAxiosError(error)) {
-      const apiError = error.response?.data?.error;
-      const status = error.response?.status;
-
-      if (status === 401) {
-        throw new Error(
-          `Authentication failed. Please check your VITE_TMDB_TOKEN and server configuration.`
-        );
-      } else if (status === 400) {
-        throw new Error(`Invalid request: ${apiError || 'Query missing.'}`);
-      } else if (status === 500) {
-        throw new Error(`Server error: ${apiError || 'Please try again later.'}`);
-      }
-      throw new Error(`Failed to fetch movies: ${apiError || error.message || 'Unknown error.'}`);
-    } else {
-      throw new Error('An unexpected error occurred while fetching movies.');
-    }
-  }
-};
+  const response = await axios.get<FetchMoviesResponse>(API_URL, config);
+  return response.data.results;
+}

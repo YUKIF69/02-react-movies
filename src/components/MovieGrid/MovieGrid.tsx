@@ -1,3 +1,4 @@
+import React from 'react';
 import type { Movie } from '../../types/movie';
 import css from './MovieGrid.module.css';
 
@@ -6,9 +7,8 @@ interface MovieGridProps {
   onSelect: (movie: Movie) => void;
 }
 
-export default function MovieGrid({ movies, onSelect }: MovieGridProps) {
-  const defaultImg =
-    'https://dl-media.viber.com/10/share/2/long/vibes/icon/image/8898/5aa6/1abb/f07d/7d3f/513e/719d/e60c/88985aa61abbf07d7d3f513e719de60c.jpg';
+const MovieGrid: React.FC<MovieGridProps> = ({ movies, onSelect }) => {
+  if (!movies.length) return null;
 
   return (
     <ul className={css.grid}>
@@ -17,11 +17,7 @@ export default function MovieGrid({ movies, onSelect }: MovieGridProps) {
           <div className={css.card}>
             <img
               className={css.image}
-              src={
-                movie.poster_path
-                  ? `https://image.tmdb.org/t/p/w500/${movie.poster_path}`
-                  : defaultImg
-              }
+              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
               alt={movie.title}
               loading="lazy"
             />
@@ -31,4 +27,6 @@ export default function MovieGrid({ movies, onSelect }: MovieGridProps) {
       ))}
     </ul>
   );
-}
+};
+
+export default MovieGrid;
